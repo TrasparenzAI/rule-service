@@ -17,9 +17,6 @@
 
 package it.cnr.anac.transparency.rules.configuration;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import it.cnr.anac.transparency.rules.domain.Rule;
 import it.cnr.anac.transparency.rules.exception.RuleNotFoundException;
 import jakarta.annotation.PostConstruct;
@@ -27,6 +24,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.*;
 
@@ -54,13 +53,8 @@ public class RuleConfiguration {
     @PostConstruct
     public void postConstruct() {
         Optional.ofNullable(jsonrules)
-                .ifPresent(s -> {
-                    try {
-                        rules = new ObjectMapper().readValue(jsonrules, new TypeReference<Map<String,Rule>>(){});
-                    } catch (JsonProcessingException e) {
-                        throw new RuntimeException(e);
-                    }
-                });
+                .ifPresent(s -> rules = JsonMapper.builder().build()
+                        .readValue(s, new TypeReference<Map<String, Rule>>(){}));
         flattenRules = new HashMap<String, Map<String, Rule>>();
         rules
                 .entrySet()
